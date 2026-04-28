@@ -1,0 +1,41 @@
+name: safestay_guest
+description: SafeStay Guest App — AI-Powered Emergency Response
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: '>=3.3.0 <4.0.0'
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cloud_firestore: ^5.0.0
+  firebase_core: ^3.0.0
+  firebase_auth: ^5.0.0
+  firebase_messaging: ^15.0.0
+  google_generative_ai: ^0.4.3
+  speech_to_text: ^7.0.0
+  flutter_tts: ^4.0.0
+  go_router: ^14.0.0
+  flutter_riverpod: ^2.5.1
+  riverpod_annotation: ^2.3.5
+  lottie: ^3.1.0
+  mobile_scanner: ^5.1.0
+  shared_preferences: ^2.2.3
+  intl: ^0.19.0
+  url_launcher: ^6.2.6
+  audioplayers: ^6.1.0
+  animate_do: ^3.3.4
+  shimmer: ^3.0.0
+  http: ^1.2.1
+  google_fonts: ^6.2.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^4.0.0
+  build_runner: ^2.4.9
+  riverpod_generator: ^2.4.0
+
+flutter:
+  uses-material-design: true

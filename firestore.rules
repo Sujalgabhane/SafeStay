@@ -1,0 +1,75 @@
+// ================================================================
+// SafeStay — Firestore Security Rules
+// ================================================================
+// Deploy: firebase deploy --only firestore:rules
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // ── Helper functions ─────────────────────────────────────
+    function isSignedIn() {
+      return request.auth != null;
+    }
+    function isStaff(venueId) {
+      return isSignedIn() &&
+        exists(/databases/$(database)/documents/venues/$(venueId)/staff/$(request.auth.uid));
+    }
+    function isCoordinator() {
+      return isSignedIn() && request.auth.token.role == 'admin';
+    }
+    function isGuest(venueId, roomId) {
+      return isSignedIn() && request.auth.token.venueId == venueId;
+    }
+
+    // ── Venues ───────────────────────────────────────────────
+    match /venues/{venueId} {
+      allow read: if isStaff(venueId) || isCoordinator();
+      allow write: if isCoordinator();
+
+      // ── Incidents ─────────────────────────────────────────
+      match /incidents/{incidentId} {
+        // Guests can create their own incidents
+        allow create: if isSignedIn() &&
+          request.resource.data.guestId == request.auth.uid;
+
+        // Guests can read their own incident
+        allow read: if isSignedIn() &&
+          (resource.data.guestId == request.auth.uid ||
+           isStaff(venueId) || isCoordinator());
+
+        // Staff/admin can update status fields
+        allow update: if isStaff(venueId) || isCoordinator();
+
+        // Only admin can delete
+        allow delete: if isCoordinator();
+      }
+
+      // ── Staff ─────────────────────────────────────────────
+      match /staff/{staffId} {
+        // Staff can read all staff in their venue
+        allow read: if isStaff(venueId) || isCoordinator();
+        // Staff can update their own record (availability, location)
+        allow update: if isSignedIn() && request.auth.uid == staffId;
+        // Admin manages staff
+        allow create, delete: if isCoordinator();
+      }
+
+      // ── Analytics (read-only for staff/admin) ─────────────
+      match /analytics/{recordId} {
+        allow read: if isStaff(venueId) || isCoordinator();
+        allow write: if false; // Written by Cloud Functions only
+      }
+    }
+
+    // ── Escalation queue (Cloud Functions only) ──────────────
+    match /escalation_queue/{queueId} {
+      allow read, write: if false; // Server-side only
+    }
+
+    // ── Emergency protocol log ───────────────────────────────
+    match /emergency_protocol_log/{logId} {
+      allow read: if isCoordinator();
+      allow write: if false; // Server-side only
+    }
+  }
+}
